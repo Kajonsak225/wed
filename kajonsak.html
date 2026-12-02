@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechFixPro - บริการซ่อมคอมพิวเตอร์และอุปกรณ์ไอที</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: #03081f;
+      font-family: 'Noto Sans Thai', sans-serif;
+      color: #f8fafc;
+    }
+
+    button, a, select, input {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, a {
+      cursor: pointer;
+    }
+
+    .logo-mark {
+      display: grid;
+      width: 2.25rem;
+      height: 2.25rem;
+      place-items: center;
+      border: 1px solid rgba(139, 128, 255, 0.32);
+      border-radius: 0.7rem;
+      background: linear-gradient(145deg, #7668ff, #4d3dd8);
+      color: white;
+      box-shadow: 0 8px 24px rgba(83, 63, 223, 0.3);
+    }
+
+    .nav-link {
+      border-radius: 0.6rem;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      transition: 180ms ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255, 255, 255, 0.06);
+      color: white;
+    }
+
+    .hero-glow {
+      position: absolute;
+      left: 18%;
+      top: 8rem;
+      width: 40rem;
+      height: 30rem;
+      border-radius: 999px;
+      background: rgba(83, 66, 221, 0.14);
+      filter: blur(120px);
+      pointer-events: none;
+    }
+
+    .hero-section::before {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+      -webkit-mask-image: linear-gradient(to bottom, black, transparent 88%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      border: 1px solid rgba(123, 111, 255, 0.25);
+      border-radius: 999px;
+      background: rgba(109, 94, 255, 0.07);
+      padding: 0.48rem 0.8rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #c8c4ff;
+    }
+
+    .status-dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 999px;
+      background: #34d399;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.11), 0 0 14px #34d399;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(105deg, #988eff 5%, #5daeff 55%, #74e2db);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .primary-btn, .secondary-btn {
+      display: inline-flex;
+      min-height: 3.1rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      border-radius: 0.8rem;
+      padding: 0.75rem 1.55rem;
+      font-size: 0.875rem;
+      font-weight: 800;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .primary-btn {
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(135deg, #7164ff, #5040df);
+      color: white;
+      box-shadow: 0 12px 35px rgba(76, 60, 224, 0.27);
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px rgba(76, 60, 224, 0.38);
+    }
+
+    .secondary-btn {
+      border: 1px solid #33415d;
+      background: rgba(19, 31, 55, 0.8);
+      color: white;
+    }
+
+    .secondary-btn:hover {
+      transform: translateY(-2px);
+      background: #202d46;
+    }
+
+    .hero-trust {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-top: 2rem;
+      font-size: 0.65rem;
+      color: #7f90b2;
+    }
+
+    .avatar-stack { display: flex; }
+    .avatar-stack span {
+      display: grid;
+      width: 1.9rem;
+      height: 1.9rem;
+      margin-left: -0.4rem;
+      place-items: center;
+      border: 2px solid #070d23;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #344466, #1b2741);
+      font-size: 0.6rem;
+      color: #dbeafe;
+    }
+    .avatar-stack span:first-child { margin-left: 0; background: linear-gradient(145deg, #6d5ef4, #4437ad); }
+
+    .repair-visual {
+      position: relative;
+      min-height: 29rem;
+      isolation: isolate;
+    }
+
+    .visual-orb {
+      position: absolute;
+      z-index: -1;
+      border-radius: 999px;
+      filter: blur(70px);
+    }
+    .visual-orb-one { top: 5%; left: 18%; width: 18rem; height: 18rem; background: rgba(92, 73, 230, .23); }
+    .visual-orb-two { right: 2%; bottom: 3%; width: 13rem; height: 13rem; background: rgba(24, 165, 206, .15); }
+
+    .device-card {
+      position: absolute;
+      top: 1.5rem;
+      left: 50%;
+      width: min(100%, 26rem);
+      transform: translateX(-50%) rotate(1deg);
+      border: 1px solid rgba(136, 151, 190, .22);
+      border-radius: 1.45rem;
+      background: linear-gradient(155deg, rgba(19, 31, 60, .96), rgba(7, 14, 35, .96));
+      padding: 1.35rem;
+      box-shadow: 0 35px 90px rgba(0, 0, 0, .46), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .device-topbar { display: flex; align-items: center; justify-content: space-between; font-size: .76rem; }
+    .mini-logo { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: .5rem; background: #6658ed; }
+    .live-pill { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; background: rgba(45,212,191,.1); padding: .3rem .55rem; font-size: .58rem; font-weight: 800; color: #5eead4; }
+    .live-pill span { width: .35rem; height: .35rem; border-radius: 999px; background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+
+    .device-ticket {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.2rem;
+      border: 1px solid rgba(124, 138, 174, .17);
+      border-radius: .85rem;
+      background: rgba(255,255,255,.025);
+      padding: .9rem 1rem;
+    }
+    .device-ticket small, .repair-steps small, .floating-badge small { display: block; font-size: .6rem; color: #7586a8; }
+    .device-ticket strong { display: block; margin-top: .2rem; font-size: .86rem; color: #c7c2ff; letter-spacing: .04em; }
+    .device-icon { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .65rem; background: rgba(100, 87, 235, .13); color: #8e84ff; }
+    .device-icon svg { width: 1.2rem; height: 1.2rem; }
+    .progress-track { height: .24rem; margin: 1.25rem .15rem 1.4rem; overflow: hidden; border-radius: 999px; background: #202c47; }
+    .progress-track span { display: block; width: 68%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6c5df0, #42c8c4); box-shadow: 0 0 14px #7164ff; }
+    .repair-steps { display: grid; gap: 1rem; }
+    .repair-steps > div { display: flex; align-items: center; gap: .75rem; color: #6c7b99; }
+    .repair-steps i { display: grid; width: 1.25rem; height: 1.25rem; flex: none; place-items: center; border: 1px solid #34415c; border-radius: 999px; color: white; }
+    .repair-steps strong { display: block; font-size: .7rem; font-style: normal; }
+    .repair-steps .done { color: #bac6dc; }
+    .repair-steps .done i { border-color: #6256da; background: #6256da; }
+    .repair-steps .active { color: white; }
+    .repair-steps .active i { border-color: #45d7c9; box-shadow: 0 0 0 4px rgba(45,212,191,.08); }
+    .repair-steps .active i span { width: .38rem; height: .38rem; border-radius: 999px; background: #45d7c9; box-shadow: 0 0 8px #45d7c9; }
+
+    .floating-badge {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      border: 1px solid rgba(139, 152, 188, .2);
+      border-radius: .9rem;
+      background: rgba(13, 24, 48, .92);
+      padding: .75rem .9rem;
+      box-shadow: 0 18px 50px rgba(0,0,0,.38);
+      backdrop-filter: blur(14px);
+    }
+    .floating-badge > span { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: .6rem; }
+    .floating-badge svg { width: 1rem; height: 1rem; }
+    .floating-badge strong { display: block; font-size: .67rem; }
+    .badge-shield { left: -1rem; bottom: 4.3rem; }
+    .badge-shield > span { background: rgba(45,212,191,.11); color: #4ad8c4; }
+    .badge-chat { right: -1rem; top: 3.5rem; }
+    .badge-chat > span { background: rgba(113,99,255,.13); color: #968dff; }
+
+    .scroll-cue {
+      position: absolute;
+      left: 50%;
+      bottom: -.9rem;
+      display: grid;
+      width: 2.65rem;
+      height: 2.65rem;
+      transform: translateX(-50%);
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      background: #151c30;
+      color: #94a3b8;
+      transition: 180ms ease;
+    }
+
+    .scroll-cue:hover {
+      background: #252e48;
+      color: white;
+      transform: translateX(-50%) translateY(3px);
+    }
+
+    .services-section {
+      position: relative;
+      border-block: 1px solid rgba(255,255,255,.07);
+      background: linear-gradient(180deg, rgba(9, 17, 40, .65), rgba(4, 10, 29, .2));
+    }
+
+    .section-heading { text-align: center; }
+    .section-heading p { font-size: .72rem; font-weight: 800; letter-spacing: .08em; color: #8177ff; }
+    .section-heading h2 { margin-top: .65rem; font-size: clamp(1.65rem, 4vw, 2.35rem); font-weight: 900; letter-spacing: -.02em; }
+    .section-heading > span { display: block; margin-top: .7rem; font-size: .82rem; color: #8292b1; }
+
+    .feature-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #202d47;
+      border-radius: 1.15rem;
+      background: linear-gradient(145deg, rgba(9, 17, 40, 0.96), rgba(5, 12, 31, 0.96));
+      padding: 2rem;
+      transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .feature-card::after {
+      position: absolute;
+      right: -3rem;
+      bottom: -4rem;
+      width: 10rem;
+      height: 10rem;
+      border-radius: 999px;
+      background: rgba(101, 88, 245, .07);
+      filter: blur(5px);
+      content: "";
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(113, 99, 255, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .feature-number { position: absolute; top: 1.8rem; right: 2rem; font-size: 1.75rem; font-weight: 900; color: rgba(255,255,255,.055); }
+    .feature-link { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .3rem; margin-top: 1.25rem; font-size: .7rem; font-weight: 800; color: #aaa3ff; }
+    .feature-card:hover .feature-link { color: white; }
+
+    .feature-icon {
+      display: grid;
+      width: 3rem;
+      height: 3rem;
+      place-items: center;
+      border-radius: 0.7rem;
+    }
+
+    .feature-icon.violet { background: rgba(99, 82, 240, 0.12); color: #8176ff; }
+    .feature-icon.teal { background: rgba(13, 211, 177, 0.1); color: #25d4b4; }
+    .feature-icon.blue { background: rgba(47, 132, 255, 0.1); color: #4e9cff; }
+
+    .cta-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      overflow: hidden;
+      border: 1px solid rgba(126, 112, 255, .25);
+      border-radius: 1.4rem;
+      background: radial-gradient(circle at 85% 50%, rgba(95, 75, 224, .2), transparent 32%), linear-gradient(135deg, #0e1832, #091126);
+      padding: 2.5rem 3rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(100%, 30rem);
+      border: 1px solid #293653;
+      border-radius: 1.25rem;
+      background: linear-gradient(155deg, #0e1932, #081126);
+      padding: 2rem;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    }
+    .modal-card::before { position: absolute; top: 0; left: 2rem; width: 5rem; height: 2px; background: linear-gradient(90deg, #7568ff, #4ecac5); content: ""; }
+    .modal-card.admin-modal { width: min(100%, 54rem); }
+
+    .modal-title { padding-right: 2rem; font-size: 1.5rem; font-weight: 800; }
+    .modal-subtitle { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.5rem; color: #94a3b8; }
+    .close-btn { position: absolute; right: 1.25rem; top: 1.25rem; border-radius: 0.5rem; padding: 0.4rem; color: #94a3b8; transition: 150ms ease; }
+    .close-btn:hover { background: rgba(255,255,255,.07); color: white; }
+    .field-label { display: grid; gap: 0.5rem; font-size: 0.75rem; font-weight: 700; color: #cbd5e1; }
+    .field { width: 100%; border: 1px solid #32405d; border-radius: 0.7rem; background: rgba(16, 26, 49, .86); padding: 0.8rem 0.9rem; font-size: 0.875rem; color: white; outline: none; transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease; }
+    .field:focus { border-color: #7468f7; box-shadow: 0 0 0 3px rgba(116,104,247,.15); }
+    .field::placeholder { color: #64748b; }
+    .account-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; border: 1px solid #293653; border-radius: .85rem; background: rgba(16,26,49,.72); padding: .75rem; }
+    .account-identity { display: flex; min-width: 0; align-items: center; gap: .65rem; }
+    .account-identity > span { display: grid; width: 2.35rem; height: 2.35rem; flex: none; place-items: center; border-radius: .7rem; background: linear-gradient(145deg, #7164ef, #4d41c1); font-size: .8rem; font-weight: 800; }
+    .account-identity p { min-width: 0; font-size: .58rem; color: #7787a6; }
+    .account-identity strong { display: block; overflow: hidden; margin-top: .1rem; text-overflow: ellipsis; font-size: .78rem; color: #f8fafc; }
+    .account-actions { display: flex; flex: none; gap: .4rem; }
+    .account-actions button { border-radius: .5rem; background: rgba(116,104,247,.12); padding: .42rem .58rem; font-size: .62rem; font-weight: 700; color: #aaa2ff; }
+    .account-actions button:hover { background: rgba(116,104,247,.22); color: white; }
+    .account-actions .logout { background: rgba(248,113,113,.08); color: #fca5a5; }
+    .account-actions .logout:hover { background: rgba(248,113,113,.18); }
+    .ticket-list { display: grid; max-height: 18rem; gap: 0.75rem; overflow-y: auto; }
+    .ticket-row { position: relative; border: 1px solid #293653; border-radius: 0.85rem; background: rgba(16, 26, 49, .86); padding: 1rem; transition: border-color 160ms ease, transform 160ms ease; }
+    .ticket-row:hover { border-color: #3b4b6c; }
+    .ticket-row strong { font-size: 0.875rem; color: #a9a1ff; }
+    .ticket-row p { margin-top: 0.35rem; padding-right: 5rem; font-size: 0.75rem; color: #94a3b8; }
+    .status-pill { position: absolute; right: 0.75rem; top: 0.75rem; border-radius: 999px; background: rgba(45, 212, 191, 0.12); padding: 0.25rem 0.55rem; font-size: 0.65rem; font-weight: 700; color: #5eead4; }
+    .status-select { display: block; width: 100%; margin-top: 0.75rem; border: 1px solid rgba(45, 212, 191, 0.25); border-radius: 0.6rem; background: #102536; padding: 0.55rem 0.7rem; font-size: 0.75rem; font-weight: 700; color: #5eead4; outline: none; cursor: pointer; }
+    .status-select:focus { border-color: #2dd4bf; box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.1); }
+    .chat-btn { display: inline-flex; align-items: center; gap: .4rem; margin-top: 0.75rem; border-radius: 0.55rem; background: rgba(116,104,247,.12); padding: 0.45rem 0.65rem; font-size: 0.7rem; font-weight: 700; color: #aaa2ff; }
+    .chat-btn:hover { background: rgba(116,104,247,.22); color: white; }
+    .message-count { display: grid; min-width: 1.15rem; height: 1.15rem; place-items: center; border-radius: 999px; background: #675ae7; padding-inline: .25rem; font-size: .55rem; color: white; }
+    .chat-preview { display: flex; align-items: center; gap: .4rem; margin-top: .7rem; overflow: hidden; border-left: 2px solid #665ae1; padding: .2rem 0 .2rem .6rem; font-size: .67rem; color: #91a1be; }
+    .chat-preview span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-preview b { color: #bec8dc; }
+    .chat-preview small { flex: none; font-size: .58rem; color: #64748b; }
+    .chat-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
+    .chat-back { flex: none; font-size: .7rem; font-weight: 700; color: #a9a2ff; }
+    .chat-participant { display: flex; align-items: center; gap: .6rem; }
+    .chat-participant > div { text-align: right; }
+    .chat-participant strong { display: block; font-size: .72rem; }
+    .chat-participant small { display: flex; align-items: center; justify-content: flex-end; gap: .25rem; margin-top: .1rem; font-size: .55rem; color: #7e8dab; }
+    .chat-participant small i { width: .35rem; height: .35rem; border-radius: 999px; background: #34d399; box-shadow: 0 0 7px #34d399; }
+    .chat-avatar { display: grid; width: 2.1rem; height: 2.1rem; place-items: center; border-radius: .65rem; background: rgba(107, 94, 231, .16); color: #a9a2ff; }
+    .chat-box { display: flex; min-height: 16rem; max-height: 21rem; flex-direction: column; gap: 0.6rem; overflow-y: auto; scroll-behavior: smooth; border: 1px solid #293653; border-radius: 0.85rem; background: radial-gradient(circle at 50% 0, rgba(92,78,209,.07), transparent 40%), #071024; padding: 0.9rem; }
+    .chat-message { max-width: 82%; border: 1px solid rgba(255,255,255,.04); border-radius: 0.25rem 0.85rem 0.85rem 0.85rem; background: #17233c; padding: 0.6rem 0.78rem; font-size: 0.78rem; line-height: 1.4rem; color: #e2e8f0; }
+    .chat-message.admin { align-self: flex-end; border-radius: 0.85rem 0.25rem 0.85rem 0.85rem; background: linear-gradient(135deg, #5e51d7, #493eb3); }
+    .chat-message small { display: block; margin-bottom: 0.2rem; font-size: 0.6rem; color: #94a3b8; }
+    .chat-message.admin small { color: #c7d2fe; }
+    .chat-message p { overflow-wrap: anywhere; }
+    .chat-empty { display: grid; max-width: 15rem; margin: auto; justify-items: center; text-align: center; color: #71819f; }
+    .chat-empty > span { display: grid; width: 2.8rem; height: 2.8rem; margin-bottom: .7rem; place-items: center; border-radius: .85rem; background: rgba(107,94,231,.1); color: #8f85f8; }
+    .chat-empty > span svg { width: 1.25rem; }
+    .chat-empty strong { font-size: .75rem; color: #aebad0; }
+    .chat-empty p { margin-top: .35rem; font-size: .62rem; line-height: 1.15rem; }
+    .chat-send { padding-inline: 1rem; }
+    .admin-tabs { display: flex; gap: 0.3rem; border-radius: 0.65rem; background: #071024; padding: 0.25rem; }
+    .admin-tabs button { border-radius: 0.45rem; padding: 0.45rem 0.75rem; font-size: 0.7rem; font-weight: 700; color: #94a3b8; }
+    .admin-tabs button.active { background: #3430a5; color: white; }
+    .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.75rem; }
+    .admin-stats div { display: grid; gap: 0.25rem; border: 1px solid #293653; border-radius: 0.8rem; background: #101a31; padding: 1.2rem; }
+    .admin-stats strong { font-size: 1.75rem; color: #a9a1ff; }
+    .admin-stats span { font-size: 0.72rem; color: #94a3b8; }
+    .danger-btn { margin-top: 0.75rem; border-radius: 0.5rem; background: rgba(248,113,113,.1); padding: 0.45rem 0.65rem; font-size: 0.7rem; font-weight: 700; color: #fca5a5; }
+    .danger-btn:hover { background: rgba(248,113,113,.2); color: white; }
+
+    .support-fab {
+      position: fixed;
+      right: 1.35rem;
+      bottom: 1.35rem;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      border: 1px solid rgba(132, 121, 255, .32);
+      border-radius: 1rem;
+      background: rgba(10, 20, 43, .92);
+      padding: .7rem .9rem .7rem .7rem;
+      color: white;
+      box-shadow: 0 16px 45px rgba(0,0,0,.4), inset 0 1px rgba(255,255,255,.05);
+      backdrop-filter: blur(16px);
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+    .support-fab:hover { transform: translateY(-3px); border-color: rgba(132, 121, 255, .65); }
+    .support-fab-icon { position: relative; display: grid; width: 2.45rem; height: 2.45rem; place-items: center; border-radius: .75rem; background: linear-gradient(145deg, #7164ef, #4d41c1); }
+    .support-fab-icon svg { width: 1.15rem; height: 1.15rem; }
+    .support-fab-icon i { position: absolute; right: -.08rem; bottom: -.08rem; width: .58rem; height: .58rem; border: 2px solid #0c1731; border-radius: 999px; background: #34d399; }
+    .support-fab strong, .support-fab small { display: block; text-align: left; }
+    .support-fab strong { font-size: .7rem; }
+    .support-fab small { margin-top: .1rem; font-size: .55rem; color: #8797b5; }
+
+    @media (max-width: 640px) {
+      .hero-glow { left: 0; width: 100%; }
+      .repair-visual { min-height: 28rem; }
+      .device-card { width: calc(100% - 1.5rem); }
+      .badge-shield { left: -.2rem; bottom: 2.5rem; }
+      .badge-chat { right: -.2rem; top: 2.8rem; }
+      .floating-badge { padding: .6rem .7rem; }
+      .floating-badge > span { width: 1.7rem; height: 1.7rem; }
+      .floating-badge strong { font-size: .6rem; }
+      .cta-panel { align-items: stretch; flex-direction: column; padding: 2rem 1.5rem; text-align: center; }
+      .account-header { align-items: stretch; flex-direction: column; }
+      .account-actions button { flex: 1; }
+      .support-fab { right: .8rem; bottom: .8rem; border-radius: 999px; padding: .55rem; }
+      .support-fab > span:last-child { display: none; }
+      .modal-card { padding: 1.5rem; }
+      .admin-stats { grid-template-columns: repeat(2, 1fr); }
+      .admin-tabs button { padding-inline: 0.5rem; }
+    }
+
+    @media (min-width: 1024px) {
+      .hero-trust { justify-content: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .device-card { animation: float-card 6s ease-in-out infinite; }
+      .badge-shield { animation: float-badge 5s ease-in-out infinite; }
+      .badge-chat { animation: float-badge 5s 1.2s ease-in-out infinite; }
+    }
+
+    @keyframes float-card {
+      0%, 100% { transform: translateX(-50%) rotate(1deg) translateY(0); }
+      50% { transform: translateX(-50%) rotate(.2deg) translateY(-7px); }
+    }
+
+    @keyframes float-badge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useRef, useState } = React;
+
+    const ticketStatuses = [
+      "รับเรื่องแล้ว",
+      "กำลังตรวจสอบอุปกรณ์",
+      "กำลังดำเนินการซ่อม",
+      "รออะไหล่",
+      "ซ่อมเสร็จเรียบร้อย โปรดติดต่อเจ้าหน้าที่",
+    ];
+
+    function readStoredArray(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) ?? "[]");
+        return Array.isArray(value) ? value : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function Icon({ children, className = "h-5 w-5" }) {
+      return (
+        <svg
+          aria-hidden="true"
+          className={className}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {children}
+        </svg>
+      );
+    }
+
+    const modalCopy = {
+      coverage: {
+        title: "ครอบคลุมทุกอุปกรณ์",
+        body: "เรารับซ่อม PC, Notebook, Mac, ปริ้นเตอร์ และอุปกรณ์ไอทีทุกประเภท โดยช่างผู้เชี่ยวชาญ",
+      },
+      updates: {
+        title: "อัปเดตสถานะ 24 ชม.",
+        body: "หลังแจ้งซ่อม คุณสามารถใช้เลขงานเพื่อติดตามทุกขั้นตอนออนไลน์ได้ตลอดเวลา",
+      },
+      warranty: {
+        title: "รับประกันงานซ่อม",
+        body: "มั่นใจด้วยการรับประกันงานซ่อมและอะไหล่สูงสุด 6 เดือน ข้อมูลลูกค้าปลอดภัย 100%",
+      },
+    };
+
+    function App() {
+      const [modal, setModal] = useState(null);
+      const [menuOpen, setMenuOpen] = useState(false);
+      const [submitted, setSubmitted] = useState(false);
+      const [latestCode, setLatestCode] = useState("");
+      const [adminLoggedIn, setAdminLoggedIn] = useState(false);
+      const [adminError, setAdminError] = useState("");
+      const [adminView, setAdminView] = useState("overview");
+      const [adminSearch, setAdminSearch] = useState("");
+      const [trackResult, setTrackResult] = useState(undefined);
+      const [accountMode, setAccountMode] = useState("login");
+      const [switchingAccount, setSwitchingAccount] = useState(false);
+      const [accountError, setAccountError] = useState("");
+      const [currentUser, setCurrentUser] = useState(() => localStorage.getItem("techfix-current-user"));
+      const [selectedChat, setSelectedChat] = useState(null);
+      const [users, setUsers] = useState(() => readStoredArray("techfix-users"));
+      const [messages, setMessages] = useState(() => readStoredArray("techfix-messages"));
+      const [tickets, setTickets] = useState(() => readStoredArray("techfix-tickets"));
+
+      useEffect(() => {
+        localStorage.setItem("techfix-tickets", JSON.stringify(tickets));
+      }, [tickets]);
+      useEffect(() => localStorage.setItem("techfix-users", JSON.stringify(users)), [users]);
+      useEffect(() => localStorage.setItem("techfix-messages", JSON.stringify(messages)), [messages]);
+      useEffect(() => {
+        currentUser
+          ? localStorage.setItem("techfix-current-user", currentUser)
+          : localStorage.removeItem("techfix-current-user");
+      }, [currentUser]);
+      useEffect(() => {
+        if (currentUser && !users.some((user) => user.username === currentUser)) {
+          setCurrentUser(null);
+          setSelectedChat(null);
+          setSwitchingAccount(false);
+        }
+      }, [currentUser, users]);
+      useEffect(() => {
+        const sync = (event) => {
+          try {
+            if (event.key === "techfix-tickets") setTickets(event.newValue ? JSON.parse(event.newValue) : []);
+            if (event.key === "techfix-messages") setMessages(event.newValue ? JSON.parse(event.newValue) : []);
+            if (event.key === "techfix-users") setUsers(event.newValue ? JSON.parse(event.newValue) : []);
+          } catch {
+            return;
+          }
+          if (event.key === "techfix-current-user") setCurrentUser(event.newValue);
+        };
+        window.addEventListener("storage", sync);
+        return () => window.removeEventListener("storage", sync);
+      }, []);
+
+      const openModal = (name) => {
+        setSubmitted(false);
+        setAdminError("");
+        setAccountError("");
+        setSwitchingAccount(false);
+        setTrackResult(undefined);
+        setSelectedChat(null);
+        setModal(name);
+        setMenuOpen(false);
+      };
+
+      const openCustomerChat = () => {
+        openModal("account");
+        if (currentUser) {
+          const latestTicket = tickets.find((ticket) => ticket.owner === currentUser);
+          setSelectedChat(latestTicket?.code ?? null);
+        }
+      };
+
+      const submitRepair = (event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const code = `TFP-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;
+        const ticket = {
+          code,
+          contact: String(data.get("contact")),
+          phone: String(data.get("phone")),
+          device: String(data.get("device")),
+          createdAt: new Date().toLocaleString("th-TH"),
+          status: "รับเรื่องแล้ว",
+          owner: currentUser ?? undefined,
+        };
+        setTickets((current) => [ticket, ...current]);
+        setLatestCode(code);
+        setSubmitted(true);
+      };
+
+      const submitTracking = (event) => {
+        event.preventDefault();
+        const code = String(new FormData(event.currentTarget).get("code")).trim().toUpperCase();
+        setTrackResult(tickets.find((ticket) => ticket.code.toUpperCase() === code) ?? null);
+      };
+
+      const loginAdmin = (event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        if (data.get("username") === "admin" && data.get("password") === "1234") {
+          setAdminLoggedIn(true);
+          setAdminError("");
+        } else {
+          setAdminError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+        }
+      };
+
+      const submitAccount = (event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const username = String(data.get("username")).trim();
+        const password = String(data.get("password"));
+        if (accountMode === "register") {
+          if (!/^[A-Za-z]+$/.test(username)) {
+            setAccountError("ชื่อผู้ใช้ต้องเป็นตัวอักษรภาษาอังกฤษ A–Z เท่านั้น");
+            return;
+          }
+          const phone = String(data.get("phone"));
+          if (!/^\d{10}$/.test(phone)) {
+            setAccountError("เบอร์โทรศัพท์ต้องเป็นตัวเลข 10 หลักเท่านั้น");
+            return;
+          }
+          if (users.some((user) => user.username.toLowerCase() === username.toLowerCase())) {
+            setAccountError("ชื่อผู้ใช้นี้ถูกใช้งานแล้ว");
+            return;
+          }
+          const user = { username, password, name: String(data.get("name")), phone };
+          setUsers((current) => [...current, user]);
+          setCurrentUser(username);
+          setSwitchingAccount(false);
+          setAccountError("");
+          return;
+        }
+        const user = users.find((item) => item.username.toLowerCase() === username.toLowerCase() && item.password === password);
+        if (!user) {
+          setAccountError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+          return;
+        }
+        setCurrentUser(user.username);
+        setSwitchingAccount(false);
+        setSelectedChat(null);
+        setAccountError("");
+      };
+
+      const sendMessage = (event, role) => {
+        event.preventDefault();
+        if (!selectedChat || (role === "customer" && !currentUser) || (role === "admin" && !adminLoggedIn)) return;
+        const form = event.currentTarget;
+        const text = String(new FormData(form).get("message")).trim();
+        if (!text) return;
+        setMessages((current) => [...current, {
+          id: Date.now(),
+          ticketCode: selectedChat,
+          sender: role === "admin" ? "ผู้ดูแล" : currentUser,
+          role,
+          text,
+          createdAt: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }),
+        }]);
+        form.reset();
+      };
+
+      const updateTicketStatus = (code, status) => {
+        if (!adminLoggedIn) return;
+        setTickets((current) =>
+          current.map((ticket) => ticket.code === code ? { ...ticket, status } : ticket),
+        );
+      };
+
+      const deleteTicket = (code) => {
+        if (!adminLoggedIn || !window.confirm(`ยืนยันการลบงาน ${code}?`)) return;
+        setTickets((current) => current.filter((ticket) => ticket.code !== code));
+        setMessages((current) => current.filter((message) => message.ticketCode !== code));
+      };
+
+      const deleteUser = (username) => {
+        if (!adminLoggedIn || !window.confirm(`ยืนยันการลบบัญชี ${username}?`)) return;
+        setUsers((current) => current.filter((user) => user.username !== username));
+      };
+
+      const visibleTickets = tickets.filter((ticket) => {
+        const keyword = adminSearch.toLowerCase();
+        return [ticket.code, ticket.contact, ticket.phone, ticket.device, ticket.owner ?? ""]
+          .some((value) => value.toLowerCase().includes(keyword));
+      });
+
+      return (
+        <main className="min-h-screen overflow-hidden bg-[#03081f] text-white">
+          <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#071027]/90 backdrop-blur-xl">
+            <nav className="mx-auto flex h-[70px] max-w-7xl items-center justify-between px-5 lg:px-8">
+              <a
+                href="#home"
+                className="group flex items-center gap-2 font-extrabold tracking-tight"
+                aria-label="TechFixPro หน้าแรก"
+              >
+                <span className="logo-mark">
+                  <Icon className="h-5 w-5">
+                    <path d="M14.7 6.3a4 4 0 0 0-5 5L4 17l3 3 5.7-5.7a4 4 0 0 0 5-5l-2.2 2.2-3-3z" />
+                  </Icon>
+                </span>
+                <span>
+                  TechFix<span className="text-[#7668ff]">Pro</span>
+                </span>
+              </a>
+
+              <div className="hidden items-center gap-1 md:flex">
+                <a className="nav-link active" href="#home">หน้าแรก</a>
+                <button className="nav-link" onClick={() => openModal("repair")}>แจ้งซ่อม</button>
+                <button className="nav-link" onClick={() => openModal("track")}>ติดตามสถานะ</button>
+                <button className="nav-link" onClick={() => openModal("account")}>
+                  {currentUser ? `บัญชี: ${currentUser}` : "สมัครสมาชิก / เข้าสู่ระบบ"}
+                </button>
+                <span className="mx-3 h-6 w-px bg-white/15" />
+                <button className="nav-link flex items-center gap-2" onClick={() => openModal("admin")}>
+                  <Icon className="h-4 w-4"><path d="M12 3l7 3v5c0 4.6-2.8 7.8-7 10-4.2-2.2-7-5.4-7-10V6z" /><path d="m9.5 12 1.6 1.6 3.5-3.7" /></Icon>
+                  ระบบผู้ดูแล
+                </button>
+              </div>
+
+              <button
+                className="rounded-lg border border-white/15 p-2 text-slate-200 md:hidden"
+                onClick={() => setMenuOpen((value) => !value)}
+                aria-label="เปิดเมนู"
+                aria-expanded={menuOpen}
+              >
+                <Icon><path d={menuOpen ? "M5 5l14 14M19 5 5 19" : "M4 7h16M4 12h16M4 17h16"} /></Icon>
+              </button>
+            </nav>
+            {menuOpen && (
+              <div className="grid gap-1 border-t border-white/10 bg-[#071027] p-4 md:hidden">
+                <a className="nav-link" href="#home" onClick={() => setMenuOpen(false)}>หน้าแรก</a>
+                <button className="nav-link text-left" onClick={() => openModal("repair")}>แจ้งซ่อม</button>
+                <button className="nav-link text-left" onClick={() => openModal("track")}>ติดตามสถานะ</button>
+                <button className="nav-link text-left" onClick={() => openModal("account")}>{currentUser ? `บัญชี: ${currentUser}` : "สมัครสมาชิก / เข้าสู่ระบบ"}</button>
+                <button className="nav-link text-left" onClick={() => openModal("admin")}>ระบบผู้ดูแล</button>
+              </div>
+            )}
+          </header>
+
+          <section id="home" className="hero-section relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-32 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:pb-28 lg:pt-40">
+            <div className="hero-glow" />
+            <div className="relative text-center lg:text-left">
+              <p className="eyebrow">
+                <span className="status-dot" />
+                พร้อมให้บริการทุกวัน
+              </p>
+              <h1 className="mt-6 text-4xl font-black leading-[1.15] tracking-[-0.035em] sm:text-5xl lg:text-[4rem]">
+                อุปกรณ์มีปัญหา
+                <span className="hero-gradient block">ให้เราแก้ให้ง่ายขึ้น</span>
+              </h1>
+              <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-[#aebddd] sm:text-base lg:mx-0 lg:max-w-xl">
+                บริการซ่อมคอมพิวเตอร์และอุปกรณ์ไอทีครบวงจร แจ้งซ่อมง่าย
+                ติดตามทุกขั้นตอนได้แบบเรียลไทม์ พร้อมประเมินราคาก่อนซ่อม
+              </p>
+              <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+                <button className="primary-btn" onClick={() => openModal("repair")}>
+                  <Icon><path d="M12 5v14M5 12h14" /></Icon>
+                  แจ้งซ่อมทันที
+                </button>
+                <button className="secondary-btn" onClick={() => openModal("track")}>
+                  <Icon><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4 4" /></Icon>
+                  ติดตามสถานะ
+                </button>
+              </div>
+              <div className="hero-trust">
+                <div className="avatar-stack" aria-hidden="true">
+                  <span>ท</span><span>ช</span><span>ป</span>
+                </div>
+                <div>
+                  <div className="flex items-center justify-center gap-1 text-amber-300 lg:justify-start" aria-label="คะแนน 5 ดาว">★★★★★</div>
+                  <p>ลูกค้ากว่า 2,500+ รายไว้วางใจเรา</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="repair-visual" aria-label="ตัวอย่างระบบติดตามงานซ่อม">
+              <div className="visual-orb visual-orb-one" />
+              <div className="visual-orb visual-orb-two" />
+              <div className="device-card">
+                <div className="device-topbar">
+                  <div className="flex items-center gap-2">
+                    <span className="mini-logo"><Icon className="h-4 w-4"><path d="M14.7 6.3a4 4 0 0 0-5 5L4 17l3 3 5.7-5.7a4 4 0 0 0 5-5l-2.2 2.2-3-3z" /></Icon></span>
+                    <strong>สถานะงานซ่อม</strong>
+                  </div>
+                  <span className="live-pill"><span /> LIVE</span>
+                </div>
+                <div className="device-ticket">
+                  <div>
+                    <small>หมายเลขงาน</small>
+                    <strong>TFP-2026-482190</strong>
+                  </div>
+                  <span className="device-icon"><Icon><path d="M4 5h16v11H4zM8 20h8M12 16v4" /></Icon></span>
+                </div>
+                <div className="progress-track"><span /></div>
+                <div className="repair-steps">
+                  <div className="done"><i><Icon className="h-3 w-3"><path d="m5 12 4 4L19 6" /></Icon></i><span><strong>รับเครื่องแล้ว</strong><small>วันนี้ 09:30 น.</small></span></div>
+                  <div className="done"><i><Icon className="h-3 w-3"><path d="m5 12 4 4L19 6" /></Icon></i><span><strong>ตรวจสอบอุปกรณ์</strong><small>วันนี้ 10:15 น.</small></span></div>
+                  <div className="active"><i><span /></i><span><strong>กำลังดำเนินการซ่อม</strong><small>อัปเดตล่าสุด 12:45 น.</small></span></div>
+                  <div><i /><span><strong>พร้อมรับเครื่อง</strong><small>รอดำเนินการ</small></span></div>
+                </div>
+              </div>
+              <div className="floating-badge badge-shield">
+                <span><Icon><path d="M12 3l7 3v5c0 4.6-2.8 7.8-7 10-4.2-2.2-7-5.4-7-10V6z" /><path d="m9 12 2 2 4-4" /></Icon></span>
+                <div><strong>รับประกันงานซ่อม</strong><small>สูงสุด 6 เดือน</small></div>
+              </div>
+              <div className="floating-badge badge-chat">
+                <span><Icon><path d="M20 15a4 4 0 0 1-4 4H8l-4 2v-5a7 7 0 1 1 16-1z" /></Icon></span>
+                <div><strong>ช่างตอบกลับแล้ว</strong><small>เมื่อสักครู่</small></div>
+              </div>
+            </div>
+            <a className="scroll-cue" href="#services" aria-label="ดูบริการทั้งหมด">
+              <Icon className="h-4 w-4"><path d="m7 10 5 5 5-5" /></Icon>
+            </a>
+          </section>
+
+          <section id="services" className="services-section px-5 py-24 lg:px-8">
+            <div className="mx-auto max-w-7xl">
+              <div className="section-heading">
+                <p>บริการของเรา</p>
+                <h2>ดูแลครบ จบทุกปัญหาไอที</h2>
+                <span>เพราะทุกอุปกรณ์สำคัญ เราจึงใส่ใจในทุกขั้นตอน</span>
+              </div>
+              <div className="mt-12 grid gap-5 md:grid-cols-3">
+                <Feature
+                  icon={<><rect x="2.5" y="4" width="14" height="11" rx="2" /><path d="M7 19h5M9.5 15v4M18 9.5h3.5v8H18z" /></>}
+                  title="ครอบคลุมทุกอุปกรณ์"
+                  description="รับซ่อม PC, Notebook, Mac, ปริ้นเตอร์ และอุปกรณ์ไอทีทุกชนิดโดยช่างผู้เชี่ยวชาญ"
+                  color="violet"
+                  onClick={() => openModal("coverage")}
+                />
+                <Feature
+                  icon={<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>}
+                  title="อัปเดตสถานะ 24 ชม."
+                  description="ไม่ต้องโทรถามงาน คุณสามารถเช็คสถานะงานซ่อมผ่านระบบออนไลน์ได้ตลอดเวลา"
+                  color="teal"
+                  onClick={() => openModal("updates")}
+                />
+                <Feature
+                  icon={<><path d="M12 3l7 3v5c0 4.6-2.8 7.8-7 10-4.2-2.2-7-5.4-7-10V6z" /><path d="m9.5 12 1.6 1.6 3.5-3.7" /></>}
+                  title="รับประกันงานซ่อม"
+                  description="มั่นใจด้วยการรับประกันงานซ่อมและอะไหล่สูงสุด 6 เดือน ข้อมูลลูกค้าปลอดภัย 100%"
+                  color="blue"
+                  onClick={() => openModal("warranty")}
+                />
+              </div>
+            </div>
+          </section>
+
+          <section id="trust" className="px-5 pb-24 pt-4 lg:px-8">
+            <div className="cta-panel mx-auto max-w-7xl">
+              <div>
+                <p className="text-sm font-bold text-indigo-300">พร้อมดูแลทุกปัญหา</p>
+                <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">ให้อุปกรณ์ของคุณกลับมาทำงานเต็มประสิทธิภาพ</h2>
+                <p className="mt-3 text-sm leading-6 text-slate-400">เริ่มแจ้งปัญหาได้ภายในไม่กี่นาที แล้วติดตามสถานะได้ตลอด 24 ชั่วโมง</p>
+              </div>
+              <button className="primary-btn shrink-0" onClick={() => openModal("repair")}>เริ่มแจ้งซ่อม <span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+
+          <button className="support-fab" onClick={openCustomerChat} aria-label="เปิดแชทกับเจ้าหน้าที่">
+            <span className="support-fab-icon">
+              <Icon><path d="M20 15a4 4 0 0 1-4 4H8l-4 2v-5a7 7 0 1 1 16-1z" /><path d="M8 11h.01M12 11h.01M16 11h.01" /></Icon>
+              <i />
+            </span>
+            <span>
+              <strong>แชทกับเจ้าหน้าที่</strong>
+              <small>{currentUser ? "พร้อมช่วยเหลือเรื่องงานซ่อม" : "เข้าสู่ระบบเพื่อเริ่มสนทนา"}</small>
+            </span>
+          </button>
+
+          <footer className="border-t border-white/10 px-5 py-7 text-center text-xs text-slate-500">
+            <strong className="text-slate-300">TechFix<span className="text-indigo-400">Pro</span></strong> · © 2026 บริการด้วยความใส่ใจ
+          </footer>
+
+          {modal && (
+            <div className="fixed inset-0 z-50 grid place-items-center bg-[#010412]/80 p-4 backdrop-blur-sm" onMouseDown={() => setModal(null)}>
+              <div className={`modal-card ${modal === "admin" ? "admin-modal" : ""}`} role="dialog" aria-modal="true" aria-label={modal === "repair" ? "แจ้งซ่อม" : "รายละเอียด"} onMouseDown={(e) => e.stopPropagation()}>
+                <button className="close-btn" onClick={() => setModal(null)} aria-label="ปิด">
+                  <Icon><path d="M5 5l14 14M19 5 5 19" /></Icon>
+                </button>
+                {modal === "repair" ? (
+                  <>
+                    <h2 className="modal-title">แจ้งซ่อมอุปกรณ์</h2>
+                    <p className="modal-subtitle">กรอกข้อมูลเบื้องต้น ทีมงานจะติดต่อกลับโดยเร็วที่สุด</p>
+                    {submitted ? (
+                      <div className="mt-6 rounded-xl border border-indigo-400/30 bg-indigo-400/10 p-5 text-center">
+                        <p className="text-sm text-indigo-100">รับเรื่องเรียบร้อยแล้ว กรุณาเก็บเลขแจ้งซ่อมนี้ไว้</p>
+                        <strong className="mt-2 block text-xl tracking-wider text-white">{latestCode}</strong>
+                      </div>
+                    ) : (
+                      <form className="mt-6 grid gap-4" onSubmit={submitRepair}>
+                        <Field name="contact" label="ชื่อผู้ติดต่อ" placeholder="ชื่อ - นามสกุล" />
+                        <Field name="phone" label="เบอร์โทรศัพท์" placeholder="08x-xxx-xxxx" type="tel" />
+                        <label className="field-label">ประเภทอุปกรณ์
+                          <select className="field" name="device" required defaultValue="">
+                            <option value="" disabled>เลือกประเภทอุปกรณ์</option>
+                            <option>คอมพิวเตอร์ PC</option><option>Notebook</option><option>Mac</option><option>อุปกรณ์อื่น ๆ</option>
+                          </select>
+                        </label>
+                        <button className="primary-btn mt-2 w-full" type="submit">ส่งคำขอแจ้งซ่อม</button>
+                      </form>
+                    )}
+                  </>
+                ) : modal === "track" ? (
+                  <>
+                    <h2 className="modal-title">ติดตามสถานะงานซ่อม</h2>
+                    <p className="modal-subtitle">กรอกหมายเลขงานที่ได้รับจากเจ้าหน้าที่</p>
+                    <form className="mt-6 grid gap-4" onSubmit={submitTracking}>
+                      <Field name="code" label="หมายเลขงานซ่อม" placeholder="เช่น TFP-2026-123456" />
+                      <button className="primary-btn mt-2 w-full" type="submit">ตรวจสอบสถานะ</button>
+                    </form>
+                    {trackResult === null && <Success text="ไม่พบเลขแจ้งซ่อม กรุณาตรวจสอบอีกครั้ง" />}
+                    {trackResult && (
+                      <div className="ticket-row mt-4">
+                        <strong>{trackResult.code}</strong>
+                        <span className="status-pill">{trackResult.status}</span>
+                        <p>{trackResult.device} · แจ้งเมื่อ {trackResult.createdAt}</p>
+                      </div>
+                    )}
+                  </>
+                ) : modal === "account" ? (
+                  <>
+                    <h2 className="modal-title">
+                      {currentUser && !switchingAccount
+                        ? "บัญชีและประวัติการซ่อม"
+                        : switchingAccount
+                          ? "เปลี่ยนบัญชีผู้ใช้งาน"
+                          : accountMode === "login" ? "เข้าสู่ระบบสมาชิก" : "สมัครสมาชิก"}
+                    </h2>
+                    {currentUser && !switchingAccount ? (
+                      <div className="mt-5">
+                        <div className="account-header">
+                          <div className="account-identity">
+                            <span>{currentUser.slice(0, 1).toUpperCase()}</span>
+                            <p>บัญชีที่กำลังใช้งาน<strong>{currentUser}</strong></p>
+                          </div>
+                          <div className="account-actions">
+                            <button onClick={() => { setSwitchingAccount(true); setAccountMode("login"); setAccountError(""); setSelectedChat(null); }}>เปลี่ยนบัญชี</button>
+                            <button className="logout" onClick={() => { setCurrentUser(null); setSelectedChat(null); setAccountMode("login"); }}>ออกจากระบบ</button>
+                          </div>
+                        </div>
+                        {selectedChat ? (
+                          <ChatPanel
+                            code={selectedChat}
+                            messages={messages.filter((message) => message.ticketCode === selectedChat)}
+                            onBack={() => setSelectedChat(null)}
+                            onSend={(event) => sendMessage(event, "customer")}
+                          />
+                        ) : (
+                          <div className="ticket-list">
+                            {tickets.filter((ticket) => ticket.owner === currentUser).length === 0 ? (
+                              <p className="py-8 text-center text-sm text-slate-400">ยังไม่มีประวัติแจ้งซ่อมในบัญชีนี้</p>
+                            ) : tickets.filter((ticket) => ticket.owner === currentUser).map((ticket) => {
+                              const ticketMessages = messages.filter((message) => message.ticketCode === ticket.code);
+                              const lastMessage = ticketMessages.at(-1);
+                              return (
+                                <div className="ticket-row" key={ticket.code}>
+                                  <strong>{ticket.code}</strong>
+                                  <span className="status-pill">{ticket.status}</span>
+                                  <p>{ticket.device} · {ticket.createdAt}</p>
+                                  {lastMessage && (
+                                    <div className="chat-preview">
+                                      <Icon className="h-4 w-4"><path d="M20 15a4 4 0 0 1-4 4H8l-4 2v-5a7 7 0 1 1 16-1z" /></Icon>
+                                      <span><b>{lastMessage.sender}:</b> {lastMessage.text}</span>
+                                      <small>{lastMessage.createdAt}</small>
+                                    </div>
+                                  )}
+                                  <button className="chat-btn" onClick={() => setSelectedChat(ticket.code)}>
+                                    <Icon className="h-4 w-4"><path d="M20 15a4 4 0 0 1-4 4H8l-4 2v-5a7 7 0 1 1 16-1z" /></Icon>
+                                    เปิดแชทกับเจ้าหน้าที่
+                                    {ticketMessages.length > 0 && <span className="message-count">{ticketMessages.length}</span>}
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        <p className="modal-subtitle">
+                          {switchingAccount
+                            ? <>กำลังใช้งานบัญชี <strong className="text-slate-200">{currentUser}</strong> — บัญชีเดิมจะยังคงอยู่จนกว่าจะเข้าสู่บัญชีใหม่สำเร็จ</>
+                            : accountMode === "login" ? "เข้าสู่ระบบเพื่อดูประวัติและแชทกับเจ้าหน้าที่" : "สร้างบัญชีเพื่อเก็บประวัติการแจ้งซ่อม"}
+                        </p>
+                        <form className="mt-6 grid gap-4" onSubmit={submitAccount}>
+                          {accountMode === "register" && <>
+                            <Field name="name" label="ชื่อ - นามสกุล" placeholder="ชื่อของคุณ" />
+                            <Field name="phone" label="เบอร์โทรศัพท์" placeholder="ตัวเลข 10 หลัก" type="tel" pattern="[0-9]{10}" maxLength={10} inputMode="numeric" />
+                          </>}
+                          <Field name="username" label="ชื่อผู้ใช้ภาษาอังกฤษ" placeholder="เช่น somchai" pattern="[A-Za-z]+" />
+                          <Field name="password" label="รหัสผ่าน" placeholder="รหัสผ่าน" type="password" />
+                          {accountError && <p className="text-sm text-red-400">{accountError}</p>}
+                          <button className="primary-btn mt-2 w-full" type="submit">{accountMode === "login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก"}</button>
+                        </form>
+                        <button className="mt-4 w-full text-sm font-bold text-indigo-300" onClick={() => { setAccountMode(accountMode === "login" ? "register" : "login"); setAccountError(""); }}>
+                          {accountMode === "login" ? "ยังไม่มีบัญชี? สมัครสมาชิก" : "มีบัญชีแล้ว? เข้าสู่ระบบ"}
+                        </button>
+                        {switchingAccount && (
+                          <button className="mt-3 w-full text-xs font-bold text-slate-400" onClick={() => { setSwitchingAccount(false); setAccountMode("login"); setAccountError(""); }}>
+                            ยกเลิกและกลับไปใช้บัญชี {currentUser}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </>
+                ) : modal === "admin" ? (
+                  <>
+                    <h2 className="modal-title">{adminLoggedIn ? "ศูนย์ควบคุมผู้ดูแล" : "เข้าสู่ระบบผู้ดูแล"}</h2>
+                    <p className="modal-subtitle">{adminLoggedIn ? "จัดการงานซ่อม สมาชิก และการสนทนาทั้งหมด" : "สำหรับเจ้าหน้าที่ TechFixPro เท่านั้น"}</p>
+                    {adminLoggedIn ? (
+                      <div className="mt-6">
+                        <div className="mb-4 flex items-center justify-between">
+                          <div className="admin-tabs">
+                            <button className={adminView === "overview" ? "active" : ""} onClick={() => { setAdminView("overview"); setSelectedChat(null); }}>ภาพรวม</button>
+                            <button className={adminView === "tickets" ? "active" : ""} onClick={() => { setAdminView("tickets"); setSelectedChat(null); }}>งานซ่อม</button>
+                            <button className={adminView === "members" ? "active" : ""} onClick={() => { setAdminView("members"); setSelectedChat(null); }}>สมาชิก</button>
+                          </div>
+                          <button className="text-xs font-bold text-indigo-300" onClick={() => setAdminLoggedIn(false)}>ออกจากระบบ</button>
+                        </div>
+                        {selectedChat ? (
+                          <ChatPanel
+                            code={selectedChat}
+                            messages={messages.filter((message) => message.ticketCode === selectedChat)}
+                            onBack={() => setSelectedChat(null)}
+                            onSend={(event) => sendMessage(event, "admin")}
+                          />
+                        ) : adminView === "overview" ? (
+                          <div className="admin-stats">
+                            <div><strong>{tickets.length}</strong><span>งานทั้งหมด</span></div>
+                            <div><strong>{tickets.filter((ticket) => ticket.status.includes("กำลัง")).length}</strong><span>กำลังดำเนินการ</span></div>
+                            <div><strong>{tickets.filter((ticket) => ticket.status.includes("เสร็จ")).length}</strong><span>ซ่อมเสร็จแล้ว</span></div>
+                            <div><strong>{users.length}</strong><span>สมาชิก</span></div>
+                            <div><strong>{messages.length}</strong><span>ข้อความในระบบ</span></div>
+                          </div>
+                        ) : adminView === "members" ? (
+                          <div className="ticket-list">
+                            {users.length === 0 ? <p className="py-8 text-center text-sm text-slate-400">ยังไม่มีสมาชิก</p> : users.map((user) => (
+                              <div className="ticket-row" key={user.username}>
+                                <strong>{user.username}</strong>
+                                <p>{user.name} · {user.phone}</p>
+                                <p>ประวัติแจ้งซ่อม {tickets.filter((ticket) => ticket.owner === user.username).length} รายการ</p>
+                                <button className="danger-btn" onClick={() => deleteUser(user.username)}>ลบบัญชี</button>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <>
+                            <input className="field mb-3" value={adminSearch} onChange={(event) => setAdminSearch(event.target.value)} placeholder="ค้นหาเลขงาน ชื่อ เบอร์โทร อุปกรณ์ หรือบัญชี..." />
+                            <div className="ticket-list">
+                              {visibleTickets.length === 0 ? (
+                                <p className="py-8 text-center text-sm text-slate-400">ไม่พบรายการแจ้งซ่อม</p>
+                              ) : visibleTickets.map((ticket) => {
+                                const ticketMessages = messages.filter((message) => message.ticketCode === ticket.code);
+                                const lastMessage = ticketMessages.at(-1);
+                                return (
+                                  <div className="ticket-row" key={ticket.code}>
+                                    <strong>{ticket.code}</strong>
+                                    <select className="status-select" value={ticket.status} onChange={(event) => updateTicketStatus(ticket.code, event.target.value)} aria-label={`เปลี่ยนสถานะ ${ticket.code}`}>
+                                      {ticketStatuses.map((status) => <option value={status} key={status}>{status}</option>)}
+                                    </select>
+                                    <p>{ticket.contact} · {ticket.phone}</p>
+                                    <p>{ticket.device} · {ticket.createdAt} · บัญชี: {ticket.owner ?? "ผู้ใช้ทั่วไป"}</p>
+                                    {lastMessage && (
+                                      <div className="chat-preview">
+                                        <span><b>{lastMessage.sender}:</b> {lastMessage.text}</span>
+                                        <small>{lastMessage.createdAt}</small>
+                                      </div>
+                                    )}
+                                    <div className="flex gap-2">
+                                      <button className="chat-btn" onClick={() => setSelectedChat(ticket.code)}>
+                                        <Icon className="h-4 w-4"><path d="M20 15a4 4 0 0 1-4 4H8l-4 2v-5a7 7 0 1 1 16-1z" /></Icon>
+                                        ดูประวัติและแชท
+                                        {ticketMessages.length > 0 && <span className="message-count">{ticketMessages.length}</span>}
+                                      </button>
+                                      <button className="danger-btn" onClick={() => deleteTicket(ticket.code)}>ลบงาน</button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    ) : (
+                      <form className="mt-6 grid gap-4" onSubmit={loginAdmin}>
+                        <Field name="username" label="ชื่อผู้ใช้" placeholder="ชื่อผู้ใช้" />
+                        <Field name="password" label="รหัสผ่าน" placeholder="รหัสผ่าน" type="password" />
+                        {adminError && <p className="text-sm text-red-400">{adminError}</p>}
+                        <button className="primary-btn mt-2 w-full" type="submit">เข้าสู่ระบบ</button>
+                      </form>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <h2 className="modal-title">{modalCopy[modal].title}</h2>
+                    <p className="mt-4 leading-7 text-slate-300">{modalCopy[modal].body}</p>
+                    <button className="primary-btn mt-7 w-full" onClick={() => openModal("repair")}>แจ้งซ่อมตอนนี้</button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </main>
+      );
+    }
+
+    function Feature({ icon, title, description, color, onClick }) {
+      return (
+        <button className="feature-card text-left" onClick={onClick}>
+          <span className={`feature-icon ${color}`}><Icon className="h-6 w-6">{icon}</Icon></span>
+          <span className="feature-number">0{color === "violet" ? "1" : color === "teal" ? "2" : "3"}</span>
+          <h2 className="mt-6 text-lg font-extrabold">{title}</h2>
+          <p className="mt-3 text-sm leading-6 text-[#9eb0d4]">{description}</p>
+          <span className="feature-link">ดูรายละเอียด <span aria-hidden="true">→</span></span>
+        </button>
+      );
+    }
+
+    function Field({ name, label, placeholder, type = "text", pattern, maxLength, inputMode }) {
+      return (
+        <label className="field-label">
+          {label}
+          <input className="field" name={name} type={type} placeholder={placeholder} pattern={pattern} maxLength={maxLength} inputMode={inputMode} required />
+        </label>
+      );
+    }
+
+    function Success({ text }) {
+      return <div className="mt-6 rounded-xl border border-indigo-400/30 bg-indigo-400/10 p-5 text-center text-sm leading-6 text-indigo-100">{text}</div>;
+    }
+
+    function ChatPanel({ code, messages, onBack, onSend }) {
+      const chatBoxRef = useRef(null);
+
+      useEffect(() => {
+        const chatBox = chatBoxRef.current;
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      }, [messages.length]);
+
+      return (
+        <div>
+          <div className="chat-panel-header">
+            <button className="chat-back" onClick={onBack}>← กลับไปประวัติ</button>
+            <div className="chat-participant">
+              <span className="chat-avatar"><Icon className="h-4 w-4"><path d="M20 15a4 4 0 0 1-4 4H8l-4 2v-5a7 7 0 1 1 16-1z" /></Icon></span>
+              <div><strong>ห้องสนทนางานซ่อม</strong><small><i /> ออนไลน์ · {code}</small></div>
+            </div>
+          </div>
+          <div className="chat-box" ref={chatBoxRef} aria-live="polite">
+            {messages.length === 0 ? (
+              <div className="chat-empty">
+                <span><Icon><path d="M20 15a4 4 0 0 1-4 4H8l-4 2v-5a7 7 0 1 1 16-1z" /></Icon></span>
+                <strong>เริ่มต้นการสนทนา</strong>
+                <p>สอบถามรายละเอียดหรือแจ้งข้อมูลเพิ่มเติมเกี่ยวกับงานซ่อมนี้ได้เลย</p>
+              </div>
+            ) : messages.map((message) => (
+              <div className={`chat-message ${message.role}`} key={message.id}>
+                <small>{message.sender} · {message.createdAt}</small>
+                <p>{message.text}</p>
+              </div>
+            ))}
+          </div>
+          <form className="mt-3 flex gap-2" onSubmit={onSend}>
+            <input className="field" name="message" placeholder="พิมพ์ข้อความถึงอีกฝ่าย..." autoComplete="off" maxLength={500} required />
+            <button className="primary-btn chat-send shrink-0" type="submit" aria-label="ส่งข้อความ">
+              <span>ส่ง</span>
+              <Icon className="h-4 w-4"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13" /></Icon>
+            </button>
+          </form>
+          <p className="mt-2 text-center text-[10px] text-slate-500">ข้อความซิงค์แบบเรียลไทม์ระหว่างลูกค้าและเจ้าหน้าที่</p>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    );
+  </script>
+</body>
+</html>

@@ -354,6 +354,8 @@
     .modal-card {
       position: relative;
       width: min(100%, 30rem);
+      max-height: 90vh;
+      overflow-y: auto;
       border: 1px solid #293653;
       border-radius: 1.25rem;
       background: linear-gradient(155deg, #0e1932, #081126);
@@ -371,6 +373,61 @@
     .field { width: 100%; border: 1px solid #32405d; border-radius: 0.7rem; background: rgba(16, 26, 49, .86); padding: 0.8rem 0.9rem; font-size: 0.875rem; color: white; outline: none; transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease; }
     .field:focus { border-color: #7468f7; box-shadow: 0 0 0 3px rgba(116,104,247,.15); }
     .field::placeholder { color: #64748b; }
+
+    /* Password visibility toggle */
+    .password-wrap { position: relative; display: flex; align-items: center; }
+    .password-wrap .field { padding-right: 2.75rem; }
+    .password-toggle {
+      position: absolute;
+      right: 0.65rem;
+      display: grid;
+      place-items: center;
+      padding: 0.35rem;
+      border-radius: 0.45rem;
+      color: #94a3b8;
+      transition: 150ms ease;
+    }
+    .password-toggle:hover { background: rgba(255,255,255,.08); color: white; }
+
+    /* OTP Verification UI */
+    .otp-panel {
+      margin-top: 1.25rem;
+      border: 1px solid rgba(116, 104, 247, 0.35);
+      border-radius: 0.95rem;
+      background: rgba(16, 26, 49, 0.9);
+      padding: 1.15rem;
+    }
+    .sms-toast {
+      position: fixed;
+      top: 5.25rem;
+      right: 1.25rem;
+      z-index: 60;
+      width: min(calc(100% - 2.5rem), 23rem);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 1rem;
+      background: rgba(10, 22, 44, 0.96);
+      padding: 0.95rem 1rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(16px);
+      animation: slide-in 260ms ease-out;
+    }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .verified-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: 0.45rem;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      padding: 0.15rem 0.5rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #34d399;
+    }
+
     .account-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; border: 1px solid #293653; border-radius: .85rem; background: rgba(16,26,49,.72); padding: .75rem; }
     .account-identity { display: flex; min-width: 0; align-items: center; gap: .65rem; }
     .account-identity > span { display: grid; width: 2.35rem; height: 2.35rem; flex: none; place-items: center; border-radius: .7rem; background: linear-gradient(145deg, #7164ef, #4d41c1); font-size: .8rem; font-weight: 800; }
@@ -514,6 +571,15 @@
       }
     }
 
+    function isValidThaiMobile(phone) {
+      return /^0[689]\d{8}$/.test(phone);
+    }
+
+    function formatPhoneDisplay(phone) {
+      if (!phone || phone.length !== 10) return phone;
+      return `${phone.slice(0, 3)}-${phone.slice(3, 6)}-${phone.slice(6)}`;
+    }
+
     function Icon({ children, className = "h-5 w-5" }) {
       return (
         <svg
@@ -565,6 +631,13 @@
       const [messages, setMessages] = useState(() => readStoredArray("techfix-messages"));
       const [tickets, setTickets] = useState(() => readStoredArray("techfix-tickets"));
 
+      // States for Phone OTP Verification
+      const [pendingReg, setPendingReg] = useState(null);
+      const [generatedOtp, setGeneratedOtp] = useState("");
+      const [otpInput, setOtpInput] = useState("");
+      const [otpTimer, setOtpTimer] = useState(0);
+      const [smsBanner, setSmsBanner] = useState(null);
+
       useEffect(() => {
         localStorage.setItem("techfix-tickets", JSON.stringify(tickets));
       }, [tickets]);
@@ -583,6 +656,13 @@
         }
       }, [currentUser, users]);
       useEffect(() => {
+        if (otpTimer <= 0) return;
+        const timer = setInterval(() => {
+          setOtpTimer((prev) => (prev > 0 ? prev - 1 : 0));
+        }, 1000);
+        return () => clearInterval(timer);
+      }, [otpTimer]);
+      useEffect(() => {
         const sync = (event) => {
           try {
             if (event.key === "techfix-tickets") setTickets(event.newValue ? JSON.parse(event.newValue) : []);
@@ -597,6 +677,14 @@
         return () => window.removeEventListener("storage", sync);
       }, []);
 
+      const resetOtpState = () => {
+        setPendingReg(null);
+        setGeneratedOtp("");
+        setOtpInput("");
+        setOtpTimer(0);
+        setSmsBanner(null);
+      };
+
       const openModal = (name) => {
         setSubmitted(false);
         setAdminError("");
@@ -604,6 +692,7 @@
         setSwitchingAccount(false);
         setTrackResult(undefined);
         setSelectedChat(null);
+        resetOtpState();
         setModal(name);
         setMenuOpen(false);
       };
@@ -614,6 +703,17 @@
           const latestTicket = tickets.find((ticket) => ticket.owner === currentUser);
           setSelectedChat(latestTicket?.code ?? null);
         }
+      };
+
+      const triggerOtpForPhone = (phone) => {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        setGeneratedOtp(code);
+        setOtpInput("");
+        setOtpTimer(60);
+        setSmsBanner({
+          phone: formatPhoneDisplay(phone),
+          code,
+        });
       };
 
       const submitRepair = (event) => {
@@ -656,36 +756,72 @@
         const data = new FormData(event.currentTarget);
         const username = String(data.get("username")).trim();
         const password = String(data.get("password"));
+
         if (accountMode === "register") {
+          const name = String(data.get("name")).trim();
+          const phone = String(data.get("phone")).trim();
+
+          if (!isValidThaiMobile(phone)) {
+            setAccountError("กรุณากรอกเบอร์มือถือไทย 10 หลักให้ถูกต้อง (ขึ้นต้นด้วย 06, 08 หรือ 09)");
+            return;
+          }
           if (!/^[A-Za-z]+$/.test(username)) {
             setAccountError("ชื่อผู้ใช้ต้องเป็นตัวอักษรภาษาอังกฤษ A–Z เท่านั้น");
             return;
           }
-          const phone = String(data.get("phone"));
-          if (!/^\d{10}$/.test(phone)) {
-            setAccountError("เบอร์โทรศัพท์ต้องเป็นตัวเลข 10 หลักเท่านั้น");
+          if (password.length < 4) {
+            setAccountError("รหัสผ่านต้องมีความยาวอย่างน้อย 4 ตัวอักษร");
             return;
           }
           if (users.some((user) => user.username.toLowerCase() === username.toLowerCase())) {
             setAccountError("ชื่อผู้ใช้นี้ถูกใช้งานแล้ว");
             return;
           }
-          const user = { username, password, name: String(data.get("name")), phone };
-          setUsers((current) => [...current, user]);
-          setCurrentUser(username);
-          setSwitchingAccount(false);
+          if (users.some((user) => user.phone === phone)) {
+            setAccountError("เบอร์โทรศัพท์นี้ถูกลงทะเบียนแล้ว");
+            return;
+          }
+
+          setPendingReg({ username, password, name, phone });
           setAccountError("");
+          triggerOtpForPhone(phone);
           return;
         }
-        const user = users.find((item) => item.username.toLowerCase() === username.toLowerCase() && item.password === password);
+
+        // Login with username OR verified phone number
+        const user = users.find(
+          (item) =>
+            (item.username.toLowerCase() === username.toLowerCase() || item.phone === username) &&
+            item.password === password
+        );
         if (!user) {
-          setAccountError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+          setAccountError("ชื่อผู้ใช้/เบอร์โทร หรือรหัสผ่านไม่ถูกต้อง");
           return;
         }
         setCurrentUser(user.username);
+        setAdminLoggedIn(false);
         setSwitchingAccount(false);
         setSelectedChat(null);
         setAccountError("");
+      };
+
+      const verifyOtpAndCompleteRegister = (event) => {
+        event.preventDefault();
+        if (!pendingReg) return;
+        if (otpInput.trim() !== generatedOtp) {
+          setAccountError("รหัส OTP ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง");
+          return;
+        }
+        const newUser = {
+          ...pendingReg,
+          phoneVerified: true,
+        };
+        setUsers((current) => [...current, newUser]);
+        setCurrentUser(newUser.username);
+        setAdminLoggedIn(false);
+        setSwitchingAccount(false);
+        setAccountError("");
+        resetOtpState();
       };
 
       const sendMessage = (event, role) => {
@@ -723,6 +859,8 @@
         setUsers((current) => current.filter((user) => user.username !== username));
       };
 
+      const activeUserObj = users.find((u) => u.username === currentUser);
+
       const visibleTickets = tickets.filter((ticket) => {
         const keyword = adminSearch.toLowerCase();
         return [ticket.code, ticket.contact, ticket.phone, ticket.device, ticket.owner ?? ""]
@@ -731,6 +869,39 @@
 
       return (
         <main className="min-h-screen overflow-hidden bg-[#03081f] text-white">
+          {/* Simulated SMS Notification Toast for OTP Verification */}
+          {smsBanner && (
+            <div className="sms-toast" role="alert">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+                  <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+                  <span>ข้อความ SMS ยืนยันตัวตน</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSmsBanner(null)}
+                  className="text-xs text-slate-400 hover:text-white"
+                  aria-label="ปิดการแจ้งเตือน SMS"
+                >
+                  ✕
+                </button>
+              </div>
+              <p className="mt-1.5 text-xs leading-5 text-slate-200">
+                ส่งไปยังเบอร์ <strong className="text-white">{smsBanner.phone}</strong>: รหัส OTP ของคุณคือ{" "}
+                <strong className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-sm tracking-widest text-emerald-300">
+                  {smsBanner.code}
+                </strong>
+              </p>
+              <button
+                type="button"
+                onClick={() => setOtpInput(smsBanner.code)}
+                className="mt-2 w-full rounded-lg bg-emerald-500/20 py-1.5 text-center text-xs font-bold text-emerald-300 hover:bg-emerald-500/30"
+              >
+                นำรหัส OTP ใส่ช่องยืนยันอัตโนมัติ
+              </button>
+            </div>
+          )}
+
           <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#071027]/90 backdrop-blur-xl">
             <nav className="mx-auto flex h-[70px] max-w-7xl items-center justify-between px-5 lg:px-8">
               <a
@@ -755,11 +926,16 @@
                 <button className="nav-link" onClick={() => openModal("account")}>
                   {currentUser ? `บัญชี: ${currentUser}` : "สมัครสมาชิก / เข้าสู่ระบบ"}
                 </button>
-                <span className="mx-3 h-6 w-px bg-white/15" />
-                <button className="nav-link flex items-center gap-2" onClick={() => openModal("admin")}>
-                  <Icon className="h-4 w-4"><path d="M12 3l7 3v5c0 4.6-2.8 7.8-7 10-4.2-2.2-7-5.4-7-10V6z" /><path d="m9.5 12 1.6 1.6 3.5-3.7" /></Icon>
-                  ระบบผู้ดูแล
-                </button>
+                {/* แสดงปุ่มเข้าสู่ระบบผู้ดูแลเฉพาะตอนที่ยังไม่ได้ล็อกอินบัญชีผู้ใช้ */}
+                {!currentUser && (
+                  <>
+                    <span className="mx-3 h-6 w-px bg-white/15" />
+                    <button className="nav-link flex items-center gap-2" onClick={() => openModal("admin")}>
+                      <Icon className="h-4 w-4"><path d="M12 3l7 3v5c0 4.6-2.8 7.8-7 10-4.2-2.2-7-5.4-7-10V6z" /><path d="m9.5 12 1.6 1.6 3.5-3.7" /></Icon>
+                      ระบบผู้ดูแล
+                    </button>
+                  </>
+                )}
               </div>
 
               <button
@@ -777,7 +953,9 @@
                 <button className="nav-link text-left" onClick={() => openModal("repair")}>แจ้งซ่อม</button>
                 <button className="nav-link text-left" onClick={() => openModal("track")}>ติดตามสถานะ</button>
                 <button className="nav-link text-left" onClick={() => openModal("account")}>{currentUser ? `บัญชี: ${currentUser}` : "สมัครสมาชิก / เข้าสู่ระบบ"}</button>
-                <button className="nav-link text-left" onClick={() => openModal("admin")}>ระบบผู้ดูแล</button>
+                {!currentUser && (
+                  <button className="nav-link text-left" onClick={() => openModal("admin")}>ระบบผู้ดูแล</button>
+                )}
               </div>
             )}
           </header>
@@ -935,7 +1113,7 @@
                     ) : (
                       <form className="mt-6 grid gap-4" onSubmit={submitRepair}>
                         <Field name="contact" label="ชื่อผู้ติดต่อ" placeholder="ชื่อ - นามสกุล" />
-                        <Field name="phone" label="เบอร์โทรศัพท์" placeholder="08x-xxx-xxxx" type="tel" />
+                        <Field name="phone" label="เบอร์โทรศัพท์มือถือ (10 หลัก)" placeholder="08xxxxxxxx" type="tel" pattern="0[689][0-9]{8}" maxLength={10} inputMode="numeric" />
                         <label className="field-label">ประเภทอุปกรณ์
                           <select className="field" name="device" required defaultValue="">
                             <option value="" disabled>เลือกประเภทอุปกรณ์</option>
@@ -970,18 +1148,28 @@
                         ? "บัญชีและประวัติการซ่อม"
                         : switchingAccount
                           ? "เปลี่ยนบัญชีผู้ใช้งาน"
-                          : accountMode === "login" ? "เข้าสู่ระบบสมาชิก" : "สมัครสมาชิก"}
+                          : pendingReg
+                            ? "ยืนยันเบอร์โทรศัพท์ (OTP)"
+                            : accountMode === "login" ? "เข้าสู่ระบบสมาชิก" : "สมัครสมาชิก"}
                     </h2>
                     {currentUser && !switchingAccount ? (
                       <div className="mt-5">
                         <div className="account-header">
                           <div className="account-identity">
                             <span>{currentUser.slice(0, 1).toUpperCase()}</span>
-                            <p>บัญชีที่กำลังใช้งาน<strong>{currentUser}</strong></p>
+                            <p>
+                              บัญชีที่กำลังใช้งาน
+                              <strong>
+                                {currentUser}
+                                {activeUserObj?.phoneVerified && (
+                                  <span className="verified-tag">✓ ยืนยันเบอร์แล้ว</span>
+                                )}
+                              </strong>
+                            </p>
                           </div>
                           <div className="account-actions">
-                            <button onClick={() => { setSwitchingAccount(true); setAccountMode("login"); setAccountError(""); setSelectedChat(null); }}>เปลี่ยนบัญชี</button>
-                            <button className="logout" onClick={() => { setCurrentUser(null); setSelectedChat(null); setAccountMode("login"); }}>ออกจากระบบ</button>
+                            <button onClick={() => { setSwitchingAccount(true); setAccountMode("login"); setAccountError(""); setSelectedChat(null); resetOtpState(); }}>เปลี่ยนบัญชี</button>
+                            <button className="logout" onClick={() => { setCurrentUser(null); setSelectedChat(null); setAccountMode("login"); resetOtpState(); }}>ออกจากระบบ</button>
                           </div>
                         </div>
                         {selectedChat ? (
@@ -1021,28 +1209,111 @@
                           </div>
                         )}
                       </div>
+                    ) : pendingReg ? (
+                      <form className="otp-panel grid gap-4" onSubmit={verifyOtpAndCompleteRegister}>
+                        <div className="text-xs leading-5 text-slate-300">
+                          ระบบได้ส่งรหัสยืนยัน 6 หลักไปยังเบอร์{" "}
+                          <strong className="text-emerald-300">{formatPhoneDisplay(pendingReg.phone)}</strong>{" "}
+                          กรุณากรอกรหัส OTP เพื่อยืนยันตัวตน
+                        </div>
+                        <label className="field-label">
+                          รหัส OTP 6 หลัก
+                          <input
+                            className="field text-center font-mono text-lg tracking-[0.35em]"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            placeholder="••••••"
+                            value={otpInput}
+                            onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
+                            required
+                          />
+                        </label>
+                        {accountError && <p className="text-sm text-red-400">{accountError}</p>}
+                        <button className="primary-btn w-full" type="submit">
+                          ยืนยันรหัส OTP และสมัครสมาชิก
+                        </button>
+                        <div className="flex items-center justify-between text-xs">
+                          <button
+                            type="button"
+                            className="text-slate-400 hover:text-white"
+                            onClick={() => { resetOtpState(); setAccountError(""); }}
+                          >
+                            ← แก้ไขข้อมูล / เบอร์โทร
+                          </button>
+                          {otpTimer > 0 ? (
+                            <span className="text-slate-500">ขอรหัสใหม่ได้ใน {otpTimer} วินาที</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="font-bold text-indigo-300 hover:text-indigo-200"
+                              onClick={() => { setAccountError(""); triggerOtpForPhone(pendingReg.phone); }}
+                            >
+                              ส่งรหัส OTP อีกครั้ง
+                            </button>
+                          )}
+                        </div>
+                      </form>
                     ) : (
                       <>
                         <p className="modal-subtitle">
                           {switchingAccount
                             ? <>กำลังใช้งานบัญชี <strong className="text-slate-200">{currentUser}</strong> — บัญชีเดิมจะยังคงอยู่จนกว่าจะเข้าสู่บัญชีใหม่สำเร็จ</>
-                            : accountMode === "login" ? "เข้าสู่ระบบเพื่อดูประวัติและแชทกับเจ้าหน้าที่" : "สร้างบัญชีเพื่อเก็บประวัติการแจ้งซ่อม"}
+                            : accountMode === "login"
+                              ? "เข้าสู่ระบบด้วยชื่อผู้ใช้ หรือเบอร์มือถือที่ยืนยันแล้ว"
+                              : "กรอกข้อมูลและยืนยันเบอร์มือถือจริงด้วยรหัส OTP"}
                         </p>
                         <form className="mt-6 grid gap-4" onSubmit={submitAccount}>
-                          {accountMode === "register" && <>
-                            <Field name="name" label="ชื่อ - นามสกุล" placeholder="ชื่อของคุณ" />
-                            <Field name="phone" label="เบอร์โทรศัพท์" placeholder="ตัวเลข 10 หลัก" type="tel" pattern="[0-9]{10}" maxLength={10} inputMode="numeric" />
-                          </>}
-                          <Field name="username" label="ชื่อผู้ใช้ภาษาอังกฤษ" placeholder="เช่น somchai" pattern="[A-Za-z]+" />
-                          <Field name="password" label="รหัสผ่าน" placeholder="รหัสผ่าน" type="password" />
+                          {accountMode === "register" && (
+                            <>
+                              <Field name="name" label="ชื่อ - นามสกุล" placeholder="ชื่อของคุณ" />
+                              <Field
+                                name="phone"
+                                label="เบอร์โทรศัพท์มือถือ (ใช้ยืนยันตัวตน)"
+                                placeholder="เช่น 0812345678 (10 หลัก)"
+                                type="tel"
+                                pattern="0[689][0-9]{8}"
+                                maxLength={10}
+                                inputMode="numeric"
+                              />
+                            </>
+                          )}
+                          <Field
+                            name="username"
+                            label={accountMode === "login" ? "ชื่อผู้ใช้ หรือ เบอร์โทรศัพท์" : "ชื่อผู้ใช้ภาษาอังกฤษ"}
+                            placeholder={accountMode === "login" ? "เช่น somchai หรือ 0812345678" : "เช่น somchai"}
+                            pattern={accountMode === "register" ? "[A-Za-z]+" : undefined}
+                          />
+                          <PasswordField
+                            name="password"
+                            label="รหัสผ่าน (กดรูปตาเพื่อดูรหัสผ่าน)"
+                            placeholder="รหัสผ่าน"
+                          />
                           {accountError && <p className="text-sm text-red-400">{accountError}</p>}
-                          <button className="primary-btn mt-2 w-full" type="submit">{accountMode === "login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก"}</button>
+                          <button className="primary-btn mt-2 w-full" type="submit">
+                            {accountMode === "login" ? "เข้าสู่ระบบ" : "ส่งรหัส OTP ยืนยันเบอร์โทร"}
+                          </button>
                         </form>
-                        <button className="mt-4 w-full text-sm font-bold text-indigo-300" onClick={() => { setAccountMode(accountMode === "login" ? "register" : "login"); setAccountError(""); }}>
+                        <button
+                          className="mt-4 w-full text-sm font-bold text-indigo-300"
+                          onClick={() => {
+                            setAccountMode(accountMode === "login" ? "register" : "login");
+                            setAccountError("");
+                            resetOtpState();
+                          }}
+                        >
                           {accountMode === "login" ? "ยังไม่มีบัญชี? สมัครสมาชิก" : "มีบัญชีแล้ว? เข้าสู่ระบบ"}
                         </button>
                         {switchingAccount && (
-                          <button className="mt-3 w-full text-xs font-bold text-slate-400" onClick={() => { setSwitchingAccount(false); setAccountMode("login"); setAccountError(""); }}>
+                          <button
+                            className="mt-3 w-full text-xs font-bold text-slate-400"
+                            onClick={() => {
+                              setSwitchingAccount(false);
+                              setAccountMode("login");
+                              setAccountError("");
+                              resetOtpState();
+                            }}
+                          >
                             ยกเลิกและกลับไปใช้บัญชี {currentUser}
                           </button>
                         )}
@@ -1082,8 +1353,11 @@
                           <div className="ticket-list">
                             {users.length === 0 ? <p className="py-8 text-center text-sm text-slate-400">ยังไม่มีสมาชิก</p> : users.map((user) => (
                               <div className="ticket-row" key={user.username}>
-                                <strong>{user.username}</strong>
-                                <p>{user.name} · {user.phone}</p>
+                                <strong>
+                                  {user.username}
+                                  {user.phoneVerified && <span className="verified-tag">✓ ยืนยันเบอร์แล้ว</span>}
+                                </strong>
+                                <p>{user.name} · {formatPhoneDisplay(user.phone)}</p>
                                 <p>ประวัติแจ้งซ่อม {tickets.filter((ticket) => ticket.owner === user.username).length} รายการ</p>
                                 <button className="danger-btn" onClick={() => deleteUser(user.username)}>ลบบัญชี</button>
                               </div>
@@ -1130,7 +1404,7 @@
                     ) : (
                       <form className="mt-6 grid gap-4" onSubmit={loginAdmin}>
                         <Field name="username" label="ชื่อผู้ใช้" placeholder="ชื่อผู้ใช้" />
-                        <Field name="password" label="รหัสผ่าน" placeholder="รหัสผ่าน" type="password" />
+                        <PasswordField name="password" label="รหัสผ่าน" placeholder="รหัสผ่าน" />
                         {adminError && <p className="text-sm text-red-400">{adminError}</p>}
                         <button className="primary-btn mt-2 w-full" type="submit">เข้าสู่ระบบ</button>
                       </form>
@@ -1167,6 +1441,43 @@
         <label className="field-label">
           {label}
           <input className="field" name={name} type={type} placeholder={placeholder} pattern={pattern} maxLength={maxLength} inputMode={inputMode} required />
+        </label>
+      );
+    }
+
+    function PasswordField({ name, label, placeholder }) {
+      const [visible, setVisible] = useState(false);
+      return (
+        <label className="field-label">
+          {label}
+          <div className="password-wrap">
+            <input
+              className="field"
+              name={name}
+              type={visible ? "text" : "password"}
+              placeholder={placeholder}
+              required
+            />
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setVisible((prev) => !prev)}
+              aria-label={visible ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+              title={visible ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+            >
+              {visible ? (
+                <Icon className="h-4 w-4">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </Icon>
+              ) : (
+                <Icon className="h-4 w-4">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </Icon>
+              )}
+            </button>
+          </div>
         </label>
       );
     }

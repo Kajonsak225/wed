@@ -353,8 +353,8 @@
 
     .modal-card {
       position: relative;
-      width: min(100%, 30rem);
-      max-height: 90vh;
+      width: min(100%, 31rem);
+      max-height: 92vh;
       overflow-y: auto;
       border: 1px solid #293653;
       border-radius: 1.25rem;
@@ -376,38 +376,39 @@
 
     /* Password visibility toggle */
     .password-wrap { position: relative; display: flex; align-items: center; }
-    .password-wrap .field { padding-right: 2.75rem; }
+    .password-wrap .field { padding-right: 2.85rem; }
     .password-toggle {
       position: absolute;
       right: 0.65rem;
       display: grid;
       place-items: center;
-      padding: 0.35rem;
+      padding: 0.38rem;
       border-radius: 0.45rem;
-      color: #94a3b8;
+      color: #a5b4fc;
+      background: rgba(116, 104, 247, 0.12);
       transition: 150ms ease;
     }
-    .password-toggle:hover { background: rgba(255,255,255,.08); color: white; }
+    .password-toggle:hover { background: rgba(116, 104, 247, 0.28); color: white; }
 
-    /* OTP Verification UI */
-    .otp-panel {
-      margin-top: 1.25rem;
-      border: 1px solid rgba(116, 104, 247, 0.35);
-      border-radius: 0.95rem;
-      background: rgba(16, 26, 49, 0.9);
-      padding: 1.15rem;
+    /* OTP Box inside Register */
+    .otp-box {
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 0.85rem;
+      background: rgba(16, 33, 49, 0.75);
+      padding: 0.95rem;
     }
+
     .sms-toast {
       position: fixed;
       top: 5.25rem;
       right: 1.25rem;
       z-index: 60;
       width: min(calc(100% - 2.5rem), 23rem);
-      border: 1px solid rgba(52, 211, 153, 0.4);
+      border: 1px solid rgba(52, 211, 153, 0.45);
       border-radius: 1rem;
-      background: rgba(10, 22, 44, 0.96);
+      background: rgba(10, 22, 44, 0.97);
       padding: 0.95rem 1rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
       backdrop-filter: blur(16px);
       animation: slide-in 260ms ease-out;
     }
@@ -421,9 +422,9 @@
       gap: 0.25rem;
       margin-left: 0.45rem;
       border-radius: 999px;
-      background: rgba(52, 211, 153, 0.14);
-      padding: 0.15rem 0.5rem;
-      font-size: 0.62rem;
+      background: rgba(52, 211, 153, 0.16);
+      padding: 0.15rem 0.55rem;
+      font-size: 0.65rem;
       font-weight: 700;
       color: #34d399;
     }
@@ -631,10 +632,12 @@
       const [messages, setMessages] = useState(() => readStoredArray("techfix-messages"));
       const [tickets, setTickets] = useState(() => readStoredArray("techfix-tickets"));
 
-      // States for Phone OTP Verification
-      const [pendingReg, setPendingReg] = useState(null);
+      // States สำหรับยืนยันเบอร์โทรด้วย OTP ทันทีในหน้าสมัคร
+      const [regPhone, setRegPhone] = useState("");
+      const [otpSent, setOtpSent] = useState(false);
       const [generatedOtp, setGeneratedOtp] = useState("");
       const [otpInput, setOtpInput] = useState("");
+      const [phoneVerified, setPhoneVerified] = useState(false);
       const [otpTimer, setOtpTimer] = useState(0);
       const [smsBanner, setSmsBanner] = useState(null);
 
@@ -678,9 +681,11 @@
       }, []);
 
       const resetOtpState = () => {
-        setPendingReg(null);
+        setRegPhone("");
+        setOtpSent(false);
         setGeneratedOtp("");
         setOtpInput("");
+        setPhoneVerified(false);
         setOtpTimer(0);
         setSmsBanner(null);
       };
@@ -705,15 +710,37 @@
         }
       };
 
-      const triggerOtpForPhone = (phone) => {
+      const handleSendOtp = () => {
+        const cleanPhone = regPhone.trim();
+        if (!isValidThaiMobile(cleanPhone)) {
+          setAccountError("กรุณากรอกเบอร์มือถือไทย 10 หลักให้ถูกต้อง (ขึ้นต้นด้วย 06, 08 หรือ 09)");
+          return;
+        }
+        if (users.some((u) => u.phone === cleanPhone)) {
+          setAccountError("เบอร์โทรศัพท์นี้ถูกลงทะเบียนไปแล้ว");
+          return;
+        }
         const code = String(Math.floor(100000 + Math.random() * 900000));
         setGeneratedOtp(code);
         setOtpInput("");
+        setOtpSent(true);
+        setPhoneVerified(false);
         setOtpTimer(60);
+        setAccountError("");
         setSmsBanner({
-          phone: formatPhoneDisplay(phone),
+          phone: formatPhoneDisplay(cleanPhone),
           code,
         });
+      };
+
+      const handleVerifyOtp = () => {
+        if (otpInput.trim() === generatedOtp && generatedOtp !== "") {
+          setPhoneVerified(true);
+          setAccountError("");
+          setSmsBanner(null);
+        } else {
+          setAccountError("รหัส OTP ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง");
+        }
       };
 
       const submitRepair = (event) => {
@@ -759,10 +786,14 @@
 
         if (accountMode === "register") {
           const name = String(data.get("name")).trim();
-          const phone = String(data.get("phone")).trim();
+          const phone = regPhone.trim();
 
           if (!isValidThaiMobile(phone)) {
             setAccountError("กรุณากรอกเบอร์มือถือไทย 10 หลักให้ถูกต้อง (ขึ้นต้นด้วย 06, 08 หรือ 09)");
+            return;
+          }
+          if (!phoneVerified) {
+            setAccountError("กรุณากด 'ส่ง OTP' และยืนยันรหัส OTP ของเบอร์โทรศัพท์ก่อนสมัครสมาชิก");
             return;
           }
           if (!/^[A-Za-z]+$/.test(username)) {
@@ -777,18 +808,18 @@
             setAccountError("ชื่อผู้ใช้นี้ถูกใช้งานแล้ว");
             return;
           }
-          if (users.some((user) => user.phone === phone)) {
-            setAccountError("เบอร์โทรศัพท์นี้ถูกลงทะเบียนแล้ว");
-            return;
-          }
 
-          setPendingReg({ username, password, name, phone });
+          const newUser = { username, password, name, phone, phoneVerified: true };
+          setUsers((current) => [...current, newUser]);
+          setCurrentUser(username);
+          setAdminLoggedIn(false);
+          setSwitchingAccount(false);
           setAccountError("");
-          triggerOtpForPhone(phone);
+          resetOtpState();
           return;
         }
 
-        // Login with username OR verified phone number
+        // เข้าสู่ระบบด้วยชื่อผู้ใช้ หรือ เบอร์โทร
         const user = users.find(
           (item) =>
             (item.username.toLowerCase() === username.toLowerCase() || item.phone === username) &&
@@ -803,25 +834,6 @@
         setSwitchingAccount(false);
         setSelectedChat(null);
         setAccountError("");
-      };
-
-      const verifyOtpAndCompleteRegister = (event) => {
-        event.preventDefault();
-        if (!pendingReg) return;
-        if (otpInput.trim() !== generatedOtp) {
-          setAccountError("รหัส OTP ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง");
-          return;
-        }
-        const newUser = {
-          ...pendingReg,
-          phoneVerified: true,
-        };
-        setUsers((current) => [...current, newUser]);
-        setCurrentUser(newUser.username);
-        setAdminLoggedIn(false);
-        setSwitchingAccount(false);
-        setAccountError("");
-        resetOtpState();
       };
 
       const sendMessage = (event, role) => {
@@ -869,7 +881,7 @@
 
       return (
         <main className="min-h-screen overflow-hidden bg-[#03081f] text-white">
-          {/* Simulated SMS Notification Toast for OTP Verification */}
+          {/* กล่องแจ้งเตือน SMS OTP จำลองมุมขวาบน */}
           {smsBanner && (
             <div className="sms-toast" role="alert">
               <div className="flex items-start justify-between gap-2">
@@ -926,7 +938,7 @@
                 <button className="nav-link" onClick={() => openModal("account")}>
                   {currentUser ? `บัญชี: ${currentUser}` : "สมัครสมาชิก / เข้าสู่ระบบ"}
                 </button>
-                {/* แสดงปุ่มเข้าสู่ระบบผู้ดูแลเฉพาะตอนที่ยังไม่ได้ล็อกอินบัญชีผู้ใช้ */}
+                {/* ซ่อนปุ่มเข้าสู่ระบบผู้ดูแลเมื่อล็อกอินแล้ว และจะกลับมาแสดงเมื่อออกจากระบบ */}
                 {!currentUser && (
                   <>
                     <span className="mx-3 h-6 w-px bg-white/15" />
@@ -1148,9 +1160,7 @@
                         ? "บัญชีและประวัติการซ่อม"
                         : switchingAccount
                           ? "เปลี่ยนบัญชีผู้ใช้งาน"
-                          : pendingReg
-                            ? "ยืนยันเบอร์โทรศัพท์ (OTP)"
-                            : accountMode === "login" ? "เข้าสู่ระบบสมาชิก" : "สมัครสมาชิก"}
+                          : accountMode === "login" ? "เข้าสู่ระบบสมาชิก" : "สมัครสมาชิก"}
                     </h2>
                     {currentUser && !switchingAccount ? (
                       <div className="mt-5">
@@ -1209,51 +1219,6 @@
                           </div>
                         )}
                       </div>
-                    ) : pendingReg ? (
-                      <form className="otp-panel grid gap-4" onSubmit={verifyOtpAndCompleteRegister}>
-                        <div className="text-xs leading-5 text-slate-300">
-                          ระบบได้ส่งรหัสยืนยัน 6 หลักไปยังเบอร์{" "}
-                          <strong className="text-emerald-300">{formatPhoneDisplay(pendingReg.phone)}</strong>{" "}
-                          กรุณากรอกรหัส OTP เพื่อยืนยันตัวตน
-                        </div>
-                        <label className="field-label">
-                          รหัส OTP 6 หลัก
-                          <input
-                            className="field text-center font-mono text-lg tracking-[0.35em]"
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={6}
-                            placeholder="••••••"
-                            value={otpInput}
-                            onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
-                            required
-                          />
-                        </label>
-                        {accountError && <p className="text-sm text-red-400">{accountError}</p>}
-                        <button className="primary-btn w-full" type="submit">
-                          ยืนยันรหัส OTP และสมัครสมาชิก
-                        </button>
-                        <div className="flex items-center justify-between text-xs">
-                          <button
-                            type="button"
-                            className="text-slate-400 hover:text-white"
-                            onClick={() => { resetOtpState(); setAccountError(""); }}
-                          >
-                            ← แก้ไขข้อมูล / เบอร์โทร
-                          </button>
-                          {otpTimer > 0 ? (
-                            <span className="text-slate-500">ขอรหัสใหม่ได้ใน {otpTimer} วินาที</span>
-                          ) : (
-                            <button
-                              type="button"
-                              className="font-bold text-indigo-300 hover:text-indigo-200"
-                              onClick={() => { setAccountError(""); triggerOtpForPhone(pendingReg.phone); }}
-                            >
-                              ส่งรหัส OTP อีกครั้ง
-                            </button>
-                          )}
-                        </div>
-                      </form>
                     ) : (
                       <>
                         <p className="modal-subtitle">
@@ -1267,31 +1232,100 @@
                           {accountMode === "register" && (
                             <>
                               <Field name="name" label="ชื่อ - นามสกุล" placeholder="ชื่อของคุณ" />
-                              <Field
-                                name="phone"
-                                label="เบอร์โทรศัพท์มือถือ (ใช้ยืนยันตัวตน)"
-                                placeholder="เช่น 0812345678 (10 หลัก)"
-                                type="tel"
-                                pattern="0[689][0-9]{8}"
-                                maxLength={10}
-                                inputMode="numeric"
-                              />
+                              
+                              {/* ช่องกรอกเบอร์โทรพร้อมปุ่มส่ง OTP ยืนยันตัวตนทันที */}
+                              <div className="grid gap-2">
+                                <label className="field-label">
+                                  <span>
+                                    เบอร์โทรศัพท์มือถือ (ยืนยันตัวตนด้วย OTP)
+                                    {phoneVerified && <span className="verified-tag">✓ ยืนยันตัวตนสำเร็จ</span>}
+                                  </span>
+                                  <div className="flex gap-2">
+                                    <input
+                                      className="field"
+                                      name="phone"
+                                      type="tel"
+                                      inputMode="numeric"
+                                      maxLength={10}
+                                      placeholder="เช่น 0812345678"
+                                      value={regPhone}
+                                      disabled={phoneVerified}
+                                      onChange={(e) => {
+                                        setRegPhone(e.target.value.replace(/\D/g, ""));
+                                        if (otpSent) {
+                                          setOtpSent(false);
+                                          setPhoneVerified(false);
+                                        }
+                                      }}
+                                      required
+                                    />
+                                    {!phoneVerified ? (
+                                      <button
+                                        type="button"
+                                        onClick={handleSendOtp}
+                                        disabled={otpSent && otpTimer > 0}
+                                        className="shrink-0 rounded-xl bg-emerald-500/20 px-3.5 text-xs font-bold text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 disabled:opacity-50"
+                                      >
+                                        {otpSent && otpTimer > 0 ? `รอ ${otpTimer}วิ` : "ส่ง OTP"}
+                                      </button>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={resetOtpState}
+                                        className="shrink-0 rounded-xl bg-white/10 px-3 text-xs font-semibold text-slate-300 hover:bg-white/20"
+                                      >
+                                        เปลี่ยนเบอร์
+                                      </button>
+                                    )}
+                                  </div>
+                                </label>
+
+                                {otpSent && !phoneVerified && (
+                                  <div className="otp-box grid gap-2">
+                                    <div className="flex items-center justify-between text-[11px] text-emerald-300">
+                                      <span>กรอกรหัส OTP 6 หลักที่ส่งไปยังเบอร์ของคุณ</span>
+                                      <span className="font-mono font-bold">รหัส: {generatedOtp}</span>
+                                    </div>
+                                    <div className="flex gap-2">
+                                      <input
+                                        className="field text-center font-mono tracking-[0.3em]"
+                                        type="text"
+                                        inputMode="numeric"
+                                        maxLength={6}
+                                        placeholder="รหัส 6 หลัก"
+                                        value={otpInput}
+                                        onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={handleVerifyOtp}
+                                        className="shrink-0 rounded-xl bg-emerald-500 px-4 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                                      >
+                                        ยืนยัน OTP
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
                             </>
                           )}
+
                           <Field
                             name="username"
                             label={accountMode === "login" ? "ชื่อผู้ใช้ หรือ เบอร์โทรศัพท์" : "ชื่อผู้ใช้ภาษาอังกฤษ"}
                             placeholder={accountMode === "login" ? "เช่น somchai หรือ 0812345678" : "เช่น somchai"}
                             pattern={accountMode === "register" ? "[A-Za-z]+" : undefined}
                           />
+
                           <PasswordField
                             name="password"
-                            label="รหัสผ่าน (กดรูปตาเพื่อดูรหัสผ่าน)"
+                            label="รหัสผ่าน (กดไอคอนรูปตาเพื่อดูรหัสผ่าน)"
                             placeholder="รหัสผ่าน"
                           />
+
                           {accountError && <p className="text-sm text-red-400">{accountError}</p>}
                           <button className="primary-btn mt-2 w-full" type="submit">
-                            {accountMode === "login" ? "เข้าสู่ระบบ" : "ส่งรหัส OTP ยืนยันเบอร์โทร"}
+                            {accountMode === "login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก"}
                           </button>
                         </form>
                         <button
